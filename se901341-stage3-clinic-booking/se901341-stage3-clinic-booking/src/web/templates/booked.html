@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Booked{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <p class="tag">UI-3 · FR-3</p>
+  <h1>Appointment booked</h1>
+  <p>Your booking reference number is</p>
+  <p class="ref">#{{ ref }}</p>
+  <p><a class="button" href="{{ url_for('appointments') }}">View my appointments</a></p>
+</section>
+{% endblock %}
