@@ -48,9 +48,10 @@ The web tier only calls the services; the services are the only code that runs S
 │   │   ├── booking_service.py      FR-3  Book appointment
 │   │   ├── appointment_service.py  FR-4  Modify / cancel
 │   │   ├── visit_service.py        FR-5  Visit log & history
+│   │   ├── report_service.py       FR-5  Admin summary report
 │   │   ├── common.py               role guard, date/time helpers
 │   │   └── errors.py
-│   └── web/                    # Tier-1: Flask routes + 5 screens (UI-1 … UI-5)
+│   └── web/                    # Tier-1: Flask routes + 5 screens (UI-1 … UI-5) + admin report
 │       ├── app.py
 │       ├── templates/
 │       └── static/style.css
@@ -99,6 +100,7 @@ Each test uses its own empty database and a fixed "current time", so results are
 | FR-3 Book appointment | UI-3 `/book` | `booking_service.py` | TimeSlots, Appointments | `test_tc03_booking.py` |
 | FR-4 Modify / cancel | UI-4 `/appointments` | `appointment_service.py` | Appointments, TimeSlots | `test_tc04_modify_cancel.py` |
 | FR-5 Visit log & history | UI-5 `/visits`, `/history` | `visit_service.py` | Appointments | `test_tc05_visits.py` |
+| FR-5 Admin summary report | `/reports` | `report_service.py` | all 4 tables (read-only) | `test_tc05_reports.py` |
 
 ### Business rules implemented
 

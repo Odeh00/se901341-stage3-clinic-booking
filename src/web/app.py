@@ -244,6 +244,11 @@ def create_app(db_path="clinic.db", testing=False):
             rows, day = [], None
         return render_template("visits.html", rows=rows, day=day)
 
+    @app.route("/reports")
+    @role_required("admin")
+    def reports():
+        return render_template("reports.html", r=services.reports.summary(g.user))
+
     @app.route("/history")
     @role_required("patient")
     def history():

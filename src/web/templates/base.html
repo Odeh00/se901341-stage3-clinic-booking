@@ -21,6 +21,7 @@
     {% elif user.role == 'admin' %}
       <a href="{{ url_for('slots') }}">Time Slots</a>
       <a href="{{ url_for('appointments') }}">Appointments</a>
+      <a href="{{ url_for('reports') }}">Reports</a>
     {% endif %}
   </nav>
   <form method="post" action="{{ url_for('logout') }}" class="who">

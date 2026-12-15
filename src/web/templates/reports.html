@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<p class="tag">FR-5 · Admin</p>
+<h1>Clinic summary report</h1>
+<div class="stats">
+  <div class="stat"><span>{{ r.today_appointments }}</span>Appointments today</div>
+  <div class="stat"><span>{{ r.free_future_slots }}</span>Free upcoming slots</div>
+  <div class="stat"><span>{{ r.booked_future_slots }}</span>Booked upcoming slots</div>
+  <div class="stat"><span>{{ r.patients }}</span>Registered patients</div>
+</div>
+
+<h2>Appointments by status (total {{ r.total_appointments }})</h2>
+<table>
+  <thead><tr>{% for s in r.by_status %}<th>{{ s }}</th>{% endfor %}</tr></thead>
+  <tbody><tr>{% for s, n in r.by_status.items() %}<td>{{ n }}</td>{% endfor %}</tr></tbody>
+</table>
+
+<h2 style="margin-top:20px">Per doctor</h2>
+<table>
+  <thead><tr><th>Doctor</th><th>Specialty</th><th>Booked</th><th>Completed</th><th>No-Show</th><th>Cancelled</th></tr></thead>
+  <tbody>
+  {% for d in r.per_doctor %}
+    <tr><td>{{ d.doctor_name }}</td><td>{{ d.specialty }}</td><td>{{ d.booked }}</td>
+        <td>{{ d.completed }}</td><td>{{ d.no_show }}</td><td>{{ d.cancelled }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
