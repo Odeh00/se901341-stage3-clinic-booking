@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Appointments{% endblock %}
+{% block content %}
+<p class="tag">UI-4 · FR-4</p>
+<h1>{{ 'My appointments' if user.role == 'patient' else 'All appointments' }}</h1>
+<p class="note">Changes and cancellations are allowed only up to <strong>2 hours</strong> before the appointment.</p>
+<table>
+  <thead><tr><th>Ref</th>{% if user.role == 'admin' %}<th>Patient</th>{% endif %}<th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for a in appointments %}
+    <tr>
+      <td>#{{ a.appointment_id }}</td>
+      {% if user.role == 'admin' %}<td>{{ a.patient_name }}</td>{% endif %}
+      <td>{{ a.doctor_name }} <small class="muted">{{ a.specialty }}</small></td>
+      <td>{{ a.slot_date }}</td><td>{{ a.start_time }}</td>
+      <td><span class="pill s-{{ a.status|lower }}">{{ a.status }}</span></td>
+      <td class="actions">
+        {% if a.status == 'Booked' %}
+        <a class="button" href="{{ url_for('reschedule', appointment_id=a.appointment_id) }}">Reschedule</a>
+        <form method="post" action="{{ url_for('cancel', appointment_id=a.appointment_id) }}" onsubmit="return confirm('Cancel appointment #{{ a.appointment_id }}?')">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="danger">Cancel</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">No appointments yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

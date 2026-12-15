@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Visits{% endblock %}
+{% block content %}
+<p class="tag">UI-5 · FR-5</p>
+<h1>Appointments for {{ day or 'today' }}</h1>
+<form method="get" class="filters">
+  <label>Day <input type="date" name="date" value="{{ day or '' }}"></label>
+  <button>Show</button>
+</form>
+<table>
+  <thead><tr><th>Ref</th><th>Time</th><th>Patient</th><th>Status</th><th>Record visit</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>#{{ r.appointment_id }}</td>
+      <td>{{ r.start_time }}–{{ r.end_time }}</td>
+      <td>{{ r.patient_name }} <small class="muted">{{ r.patient_phone }}</small></td>
+      <td><span class="pill s-{{ r.status|lower }}">{{ r.status }}</span></td>
+      <td>
+        {% if r.status == 'Booked' %}
+        <form method="post" class="row">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="appointment_id" value="{{ r.appointment_id }}">
+          <input type="hidden" name="date" value="{{ day or '' }}">
+          <input name="notes" placeholder="Visit notes" maxlength="2000">
+          <button class="primary" name="outcome" value="Completed">Completed</button>
+          <button class="danger" name="outcome" value="No-Show">No-Show</button>
+        </form>
+        {% else %}
+        <span class="muted">{{ r.visit_notes or '—' }}</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No appointments on this day.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
