@@ -45,6 +45,8 @@ def test_web_2_wrong_password_shows_clear_error(client):
     ("ahmad@example.com", "/visits"),     # patient → doctor's visit page
     ("sara@clinic.jo", "/book"),          # doctor → patient booking
     ("admin@clinic.jo", "/history"),      # admin → patient's history (visit notes)
+    ("ahmad@example.com", "/reports"),    # patient → admin report
+    ("sara@clinic.jo", "/reports"),       # doctor → admin report
 ])
 def test_web_3_wrong_role_gets_403(client, email, url):
     login(client, email)
