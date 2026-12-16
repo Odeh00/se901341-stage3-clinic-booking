@@ -2,6 +2,7 @@
 from .appointment_service import AppointmentService
 from .auth_service import AuthService
 from .booking_service import BookingService
+from .report_service import ReportService
 from .slot_service import SlotService
 from .visit_service import VisitService
 
@@ -16,3 +17,4 @@ class Services:
         self.booking = BookingService(db)      # FR-3
         self.appointments = AppointmentService(db)  # FR-4
         self.visits = VisitService(db)         # FR-5
+        self.reports = ReportService(db)       # FR-5 (admin summary)
