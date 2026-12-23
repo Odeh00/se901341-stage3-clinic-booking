@@ -71,6 +71,17 @@ def create_app(db_path="clinic.db", testing=False):
     def denied(e):
         return render_template("error.html", code=403, message=str(e)), 403
 
+    # Stage 4 polish (NFR-1): every error shows the clinic layout with a clear message
+    @app.errorhandler(400)
+    def bad_request(e):
+        message = getattr(e, "description", None) or "The request could not be processed."
+        return render_template("error.html", code=400, message=message), 400
+
+    @app.errorhandler(404)
+    def page_not_found(_):
+        return render_template("error.html", code=404,
+                               message="This page does not exist. Use the menu to continue."), 404
+
     @app.errorhandler(NotFound)
     def not_found(e):
         return render_template("error.html", code=404, message=str(e)), 404
