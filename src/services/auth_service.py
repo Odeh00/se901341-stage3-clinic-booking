@@ -15,6 +15,10 @@ from .errors import AuthError, ConflictError, ValidationError
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 PHONE_RE = re.compile(r"^\+?[0-9]{9,15}$")
 MIN_PASSWORD = 8
+MAX_PASSWORD = 128
+MAX_NAME = 100        # Users.full_name VARCHAR(100)
+MAX_EMAIL = 120       # Users.email VARCHAR(120)
+MAX_SPECIALTY = 80    # Doctors.specialty VARCHAR(80)
 
 HOME_PAGE = {"patient": "book", "doctor": "visits", "admin": "slots"}
 
@@ -32,14 +36,11 @@ class AuthService:
         email = (email or "").strip().lower()
         phone = (phone or "").strip().replace(" ", "")
 
-        if len(full_name) < 3:
-            raise ValidationError("Full name must be at least 3 characters.")
-        if not EMAIL_RE.match(email):
+        self._check_name_phone(full_name, phone)
+        if len(email) > MAX_EMAIL or not EMAIL_RE.match(email):
             raise ValidationError("Please enter a valid e-mail address.")
-        if not PHONE_RE.match(phone):
-            raise ValidationError("Phone must contain 9–15 digits (optionally starting with +).")
-        if len(password or "") < MIN_PASSWORD:
-            raise ValidationError(f"Password must be at least {MIN_PASSWORD} characters.")
+        if not MIN_PASSWORD <= len(password or "") <= MAX_PASSWORD:
+            raise ValidationError(f"Password must be {MIN_PASSWORD}–{MAX_PASSWORD} characters.")
 
         if self.db.query_one("SELECT 1 FROM Users WHERE email = ?", (email,)):
             raise ConflictError("This e-mail is already registered.")
@@ -59,8 +60,8 @@ class AuthService:
     def create_doctor(self, full_name, email, phone, password, specialty):
         """Used by the seed script to create doctor accounts + Doctors profile."""
         specialty = (specialty or "").strip()
-        if not specialty:
-            raise ValidationError("Specialty is required.")
+        if not specialty or len(specialty) > MAX_SPECIALTY:
+            raise ValidationError(f"Specialty is required (at most {MAX_SPECIALTY} characters).")
         user_id = self._create_user(full_name, email, phone, password, "doctor")
         doctor_id, _ = self.db.execute(
             "INSERT INTO Doctors (user_id, specialty) VALUES (?, ?)", (user_id, specialty)
@@ -95,10 +96,7 @@ class AuthService:
     def update_profile(self, actor, full_name, phone):
         full_name = (full_name or "").strip()
         phone = (phone or "").strip().replace(" ", "")
-        if len(full_name) < 3:
-            raise ValidationError("Full name must be at least 3 characters.")
-        if not PHONE_RE.match(phone):
-            raise ValidationError("Phone must contain 9–15 digits (optionally starting with +).")
+        self._check_name_phone(full_name, phone)
         clash = self.db.query_one(
             "SELECT 1 FROM Users WHERE phone = ? AND user_id <> ?", (phone, actor["user_id"])
         )
@@ -108,6 +106,14 @@ class AuthService:
             "UPDATE Users SET full_name = ?, phone = ? WHERE user_id = ?",
             (full_name, phone, actor["user_id"]),
         )
+
+    @staticmethod
+    def _check_name_phone(full_name, phone):
+        """Shared input rules (Stage 4): lengths match the database column sizes."""
+        if not 3 <= len(full_name) <= MAX_NAME:
+            raise ValidationError(f"Full name must be 3–{MAX_NAME} characters.")
+        if not PHONE_RE.match(phone):
+            raise ValidationError("Phone must contain 9–15 digits (optionally starting with +).")
 
     @staticmethod
     def home_page_for(role):
